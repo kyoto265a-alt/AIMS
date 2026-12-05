@@ -149,9 +149,11 @@ function reasonFor(text,summary,label,from,to,r){
  [crew+'(?:の)?(?:調整|手配)','乗員手配のため']];
  for(const [rx,v] of crewRules){const m=t.match(new RegExp(rx));if(m)return typeof v==='function'?v(m):v;}
  if(/混雑/.test(t))return '混雑のため';
- if(/出発準備/.test(t))return /見込|可能性|予定/.test(t)?'出発準備に時間を要する可能性があるため':'出発準備に時間を要したため';
- if(label==='到着遅延'){const sd=minutes(r['odpt:scheduledDepartureTime']),ed=minutes(r['odpt:actualDepartureTime']||r['odpt:estimatedDepartureTime']);if(sd!==null&&ed!==null&&((ed-sd+2160)%1440)-720>0)return '出発準備に時間を要したため';}
- if(label==='出発遅延')return '出発準備に時間を要するため';
+ const depPlace=names[from]?names[from]+'空港での':'';
+ const prep=depPlace+'出発準備に時間を';
+ if(/出発準備/.test(t))return prep+(/要した|かかった/.test(t)||label==='到着遅延'?'要したため':'要するため');
+ if(label==='到着遅延'){const sd=minutes(r['odpt:scheduledDepartureTime']),ed=minutes(r['odpt:actualDepartureTime']||r['odpt:estimatedDepartureTime']);if(sd!==null&&ed!==null&&((ed-sd+2160)%1440)-720>0)return prep+'要したため';}
+ if(label==='出発遅延')return prep+'要するため';
  return '';
 }
 function recentAtStartup(r,arrival){const now=new Date();const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(now);const m=minutes(parts),t=minutes(r["odpt:scheduled"+(arrival?"Arrival":"Departure")+"Time"]);if(m===null||t===null)return false;return m>=t&&m-t<=60;}
